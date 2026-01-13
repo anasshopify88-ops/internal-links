@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover"/>
+  <title>أداة اقتراح روابط داخلية للمقالات | أنس راشد</title>
+  <meta name="description" content="الصق نص مقالك + الصق روابط موقعك، والأداة تقترح روابط داخلية + نص الرابط (Anchor) جاهز بدون أي ذكاء اصطناعي خارجي."/>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f7f8fb; --bg-2:#f1f5fb; --card:#ffffff; --text:#0c1424; --muted:#5b6472;
+      --accent:#2563eb; --accent-2:#1d4ed8; --ok:#15803d; --warn:#d97706; --error:#dc2626;
+      --border:#e6e9f2; --shadow:0 8px 22px rgba(0,0,0,.08);
+      --radius:18px; --radius-sm:12px;
+      --focus:0 0 0 4px rgba(37,99,235,.18);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:"Cairo",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,var(--bg),#fff); color:var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    .wrap{max-width:1200px; margin:0 auto; padding:18px 16px 40px}
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      background:rgba(255,255,255,.9); border:1px solid var(--border); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:10px 12px; position:sticky; top:12px; z-index:10;
+      backdrop-filter:saturate(180%) blur(10px);
+    }
+    .top-left, .top-right{display:flex; align-items:center; gap:10px}
+    .logo{height:34px; width:auto; display:block}
+    .nav-btn{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:10px 12px; border-radius:14px; border:1px solid var(--border);
+      background:#fff; color:var(--text); font-weight:700; cursor:pointer;
+      transition:.15s transform ease, .15s background ease, .15s border-color ease;
+      user-select:none;
+    }
+    .nav-btn:hover{transform:translateY(-1px); background:var(--bg-2)}
+    .nav-btn:active{transform:translateY(0)}
+    .primary-btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:12px 14px; border-radius:14px; border:1px solid rgba(37,99,235,.25);
+      background:linear-gradient(180deg,var(--accent),var(--accent-2));
+      color:#fff; font-weight:800; cursor:pointer;
+      box-shadow:0 10px 22px rgba(37,99,235,.22);
+      transition:.15s transform ease, .15s filter ease;
+    }
+    .primary-btn:hover{transform:translateY(-1px); filter:saturate(1.1)}
+    .primary-btn:active{transform:translateY(0)}
+
+    .layout{
+      display:grid; grid-template-columns:320px 1fr; gap:16px; margin-top:16px;
+    }
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr}
+      .topbar{position:static}
+    }
+
+    .sidebar-card{
+      background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:14px;
+    }
+    .avatar{
+      width:92px; height:92px; border-radius:999px; display:block; margin:2px auto 10px;
+      border:4px solid #fff; box-shadow:0 10px 20px rgba(0,0,0,.08);
+      object-fit:cover;
+    }
+    .sb-title{text-align:center; font-weight:900; margin:4px 0 10px; letter-spacing:.2px}
+    .sb-sub{ text-align:center; color:var(--muted); font-size:13px; margin-top:-6px; }
+    .s-list{list-style:none; padding:0; margin:12px 0 0}
+    .s-item{margin:8px 0}
+    .s-item > a{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:12px 12px; border-radius:14px; border:1px solid var(--border);
+      background:linear-gradient(180deg,#fff,var(--bg));
+      font-weight:800;
+      transition:.15s transform ease, .15s border-color ease, .15s background ease;
+    }
+    .s-item > a:hover{transform:translateY(-1px); border-color:rgba(37,99,235,.35)}
+    .pill{
+      font-size:12px; font-weight:900; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--border); background:#fff; color:var(--muted);
+      white-space:nowrap;
+    }
+    .sb-group{
+      margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);
+      color:var(--muted); font-weight:900; font-size:13px;
+    }
+
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:14px;
+    }
+    .hero{
+      padding:18px 16px; border-radius:var(--radius); border:1px solid var(--border);
+      background:linear-gradient(135deg, rgba(37,99,235,.10), rgba(255,255,255,.92));
+      box-shadow:var(--shadow);
+    }
+    .h-title{margin:0; font-size:22px; font-weight:900}
+    .h-desc{margin:6px 0 0; color:var(--muted); font-weight:700}
+
+    .grid{
+      display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+    .card h3{margin:0 0 10px; font-size:16px; font-weight:900}
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .field{display:flex; flex-direction:column; gap:6px; width:100%}
+    label{font-weight:900; font-size:13px}
+    textarea, input, select{
+      width:100%; border:1px solid var(--border); border-radius:14px;
+      padding:12px 12px; font:inherit; background:#fff; outline:none;
+      transition:.12s box-shadow ease, .12s border-color ease;
+    }
+    textarea:focus, input:focus, select:focus{box-shadow:var(--focus); border-color:rgba(37,99,235,.4)}
+    textarea{min-height:220px; resize:vertical; line-height:1.8}
+    .mini{min-height:140px}
+    .help{font-size:12.5px; color:var(--muted); font-weight:700}
+
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+    .tab{
+      padding:9px 12px; border-radius:999px; border:1px solid var(--border);
+      background:#fff; font-weight:900; cursor:pointer;
+      transition:.12s transform ease, .12s border-color ease, .12s background ease;
+      user-select:none;
+    }
+    .tab:hover{transform:translateY(-1px); background:var(--bg-2)}
+    .tab.active{
+      border-color:rgba(37,99,235,.35);
+      background:linear-gradient(180deg, rgba(37,99,235,.12), #fff);
+      color:var(--accent-2);
+    }
+    .tabpanes{margin-top:6px}
+    .pane{display:none}
+    .pane.active{display:block}
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px 12px; border-radius:14px; border:1px solid var(--border);
+      background:#fff; font-weight:900; cursor:pointer;
+      transition:.15s transform ease, .15s background ease, .15s border-color ease;
+      user-select:none;
+    }
+    .btn:hover{transform:translateY(-1px); background:var(--bg-2); border-color:rgba(37,99,235,.25)}
+    .btn:active{transform:translateY(0)}
+    .btn-danger{border-color:rgba(220,38,38,.22); color:var(--error)}
+    .btn-soft{
+      border-color:rgba(37,99,235,.25);
+      background:linear-gradient(180deg,#fff, rgba(37,99,235,.06));
+      color:var(--accent-2);
+    }
+
+    .big-action{
+      margin-top:14px; width:100%; padding:14px 16px; border-radius:16px;
+      font-size:16px;
+    }
+    .bar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-top:1px dashed var(--border); margin-top:14px; padding-top:12px;
+      flex-wrap:wrap;
+    }
+
+    .note{
+      display:flex; align-items:flex-start; gap:10px;
+      background:linear-gradient(180deg, #fff, var(--bg));
+      border:1px solid var(--border); border-radius:16px; padding:12px 12px; margin-top:10px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px; margin-top:6px; flex:0 0 auto;
+      background:var(--accent);
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    .msg{
+      margin-top:10px; padding:12px 12px; border-radius:16px; border:1px solid var(--border);
+      background:#fff; font-weight:800;
+    }
+    .msg.ok{border-color:rgba(21,128,61,.25); color:var(--ok); background:linear-gradient(180deg,#fff, rgba(21,128,61,.06))}
+    .msg.warn{border-color:rgba(217,119,6,.25); color:var(--warn); background:linear-gradient(180deg,#fff, rgba(217,119,6,.06))}
+    .msg.err{border-color:rgba(220,38,38,.25); color:var(--error); background:linear-gradient(180deg,#fff, rgba(220,38,38,.06))}
+
+    .results-head{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .results-actions{display:flex; gap:8px; flex-wrap:wrap}
+    .result-list{display:grid; grid-template-columns:1fr; gap:12px}
+    .result-card{
+      background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:14px;
+    }
+    .rc-top{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap}
+    .r-title{margin:0; font-size:16px; font-weight:900}
+    .r-url{color:var(--muted); font-weight:800; font-size:13px; word-break:break-all}
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px; border:1px solid var(--border);
+      font-weight:900; background:#fff; white-space:nowrap;
+    }
+    .badge.strong{border-color:rgba(21,128,61,.25); color:var(--ok); background:linear-gradient(180deg,#fff, rgba(21,128,61,.06))}
+    .badge.good{border-color:rgba(37,99,235,.25); color:var(--accent-2); background:linear-gradient(180deg,#fff, rgba(37,99,235,.06))}
+    .badge.mid{border-color:rgba(217,119,6,.25); color:var(--warn); background:linear-gradient(180deg,#fff, rgba(217,119,6,.06))}
+
+    .anchors{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px}
+    .a-row{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+      padding:10px 10px; border:1px solid var(--border); border-radius:16px; background:linear-gradient(180deg,#fff,var(--bg));
+    }
+    .a-label{font-weight:900; color:var(--muted); font-size:12px; min-width:110px}
+    .a-text{font-weight:900; flex:1; word-break:break-word}
+    .a-actions{display:flex; gap:6px; flex-wrap:wrap}
+    .tiny{padding:8px 10px; border-radius:12px; font-size:13px}
+    .sep{height:1px; background:var(--border); margin:12px 0}
+    .footer{
+      margin-top:14px; color:var(--muted); font-weight:800; font-size:12.5px;
+      text-align:center;
+    }
+    .kbd{
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:12px; padding:3px 8px; border-radius:10px; border:1px solid var(--border); background:#fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="top-left">
+        <button class="nav-btn" id="backBtn" type="button">رجوع</button>
+        <a class="nav-btn" href="/" title="الرئيسية">الرئيسية</a>
+        <a class="primary-btn" href="https://contact.anasrashed.com" target="_blank" rel="noopener">تواصل معي</a>
+      </div>
+      <div class="top-right">
+        <img class="logo" src="https://i.imgur.com/meUEoP7.png" alt="Anas Rashed"
+             onerror="this.onerror=null;this.src='https://i.imgur.com/meUEoP7.jpg';">
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar-card">
+        <img class="avatar" src="https://i.imgur.com/B3UkEQ0.jpg" referrerpolicy="no-referrer" alt="Anas Rashed"
+             onerror="this.onerror=null;this.src='https://i.imgur.com/B3UkEQ0.png';">
+        <div class="sb-title">أنس راشد</div>
+        <div class="sb-sub">أدوات سيو مجانية للمتاجر والمواقع</div>
+
+        <ul class="s-list">
+          <li class="s-item"><a href="https://anasrashed.com" target="_blank" rel="noopener"><span>الموقع الرئيسي</span><span class="pill">anasrashed.com</span></a></li>
+          <li class="s-item"><a href="https://anasrashed.com/wAXpVym" target="_blank" rel="noopener"><span>الدليل الشامل للسيو</span><span class="pill">Guide</span></a></li>
+          <li class="s-item"><a href="https://blog.anasrashed.com" target="_blank" rel="noopener"><span>المدونة</span><span class="pill">Blog</span></a></li>
+
+          <div class="sb-group">أدوات سيو احترافية</div>
+          <li class="s-item"><a href="#" onclick="return false;"><span>اقتراح روابط داخلية للمقالات</span><span class="pill">أنت هنا</span></a></li>
+          <li class="s-item"><a href="https://tinyimage.anasrashed.com" target="_blank" rel="noopener"><span>أداة تحويل الصور الى WebP</span><span class="pill">WebP</span></a></li>
+        </ul>
+      </aside>
+
+      <main>
+        <section class="hero">
+          <h1 class="h-title">أداة اقتراح روابط داخلية للمقالات</h1>
+          <p class="h-desc">الصق <b>نص مقالك</b> + اجلب <b>روابط موقعك</b> من خريطة الموقع (Sitemap) أو الصقها يدويًا… ونقترح أفضل روابط داخلية مع <b>نص الرابط</b> (Anchor) + جُمل إدخال جاهزة — بدون أي ذكاء اصطناعي خارجي.</p>
+        </section>
+
+        <section class="grid">
+          <!-- A: Article -->
+          <div class="card" id="cardArticle">
+            <h3>نص المقال</h3>
+
+            <div class="tabs" data-tabs="article">
+              <button class="tab active" type="button" data-tab="paste">الصق النص</button>
+              <button class="tab" type="button" data-tab="url">رابط المقال (اختياري)</button>
+            </div>
+
+            <div class="tabpanes" data-panes="article">
+              <div class="pane active" data-pane="paste">
+                <div class="field">
+                  <label for="articleText">الصق نص المقال هنا</label>
+                  <textarea id="articleText" placeholder="الصق نص المقال كامل… (الأفضل: العنوان في أول سطر)"></textarea>
+                  <div class="help">نأخذ العنوان (أول سطر) + أول 200–400 كلمة لاستخراج الكلمات المهمة.</div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="url">
+                <div class="field">
+                  <label for="articleUrl">رابط المقال</label>
+                  <input id="articleUrl" type="url" placeholder="https://example.com/post" inputmode="url"/>
+                  <div class="row">
+                    <button class="btn btn-soft" id="fetchArticleBtn" type="button">محاولة جلب النص</button>
+                    <button class="btn" id="usePastedHintBtn" type="button">الصق النص يدويًا</button>
+                  </div>
+                  <div class="help">قد لا يعمل الجلب بسبب قيود المتصفح (CORS). إذا فشل: <b>الصق النص يدويًا</b>.</div>
+                  <div id="fetchArticleMsg"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              <div class="dot"></div>
+              <div>
+                <div style="font-weight:900">تلميح سريع</div>
+                <div class="help">إذا عندك عنوان واضح في أول سطر، النتائج تكون أدق. مثال: <span class="kbd">كيف تحسن الروابط الداخلية في مقالاتك؟</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- B: Internal links -->
+          <div class="card" id="cardLinks">
+            <h3>روابط موقعك الداخلية</h3>
+
+            <div class="tabs" data-tabs="links">
+              <button class="tab active" type="button" data-tab="paste">الصق روابط</button>
+              <button class="tab" type="button" data-tab="csv">رفع CSV</button>
+              <button class="tab" type="button" data-tab="sitemap">Sitemap URL (اختياري)</button>
+            </div>
+
+            <div class="tabpanes" data-panes="links">
+              <div class="pane active" data-pane="paste">
+                <div class="field">
+                  <label for="linksText">الصق الروابط (كل سطر رابط)</label>
+                  <textarea id="linksText" class="mini" placeholder="https://example.com/post-1
+https://example.com/post-2
+https://example.com/category/seo"></textarea>
+                  <div class="help">يمكنك لصق روابط المقالات/المنتجات/التصنيفات. سنستنتج العنوان من الرابط إن لم يوجد عنوان.</div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="csv">
+                <div class="field">
+                  <label for="csvFile">رفع ملف CSV</label>
+                  <input id="csvFile" type="file" accept=".csv,text/csv"/>
+                  <div class="help">يدعم: <b>(url,title)</b> أو <b>(url فقط)</b>. الترميز: UTF-8.</div>
+                  <div class="row">
+                    <button class="btn" id="downloadSampleCsvBtn" type="button">تحميل قالب CSV مثال</button>
+                    <button class="btn btn-soft" id="clearCsvBtn" type="button">مسح الملف</button>
+                  </div>
+                  <div id="csvMsg"></div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="sitemap">
+                <div class="field">
+                  <label for="sitemapUrl">رابط خريطة الموقع (Sitemap) أو رابط الموقع</label>
+                  <input id="sitemapUrl" type="url" placeholder="https://example.com/sitemap.xml أو https://example.com" inputmode="url"/>
+                  <div class="row">
+                    <button class="btn btn-soft" id="fetchSitemapBtn" type="button">جلب الروابط</button>
+                    <button class="btn" id="fillExampleBtn" type="button">مثال سريع</button>
+                  </div>
+                  <div class="help">يتم الجلب عبر Cloudflare Worker (بدون CORS). الأفضل: <b>Sitemap</b> أو اكتب الدومين وسيحاول اكتشافها تلقائيًا.</div>
+                  <div id="sitemapMsg"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              <div class="dot"></div>
+              <div>
+                <div style="font-weight:900">مهم</div>
+                <div class="help">إذا ما عندك روابط جاهزة، استخدم Sitemap أو CSV — وبكذا تختصر وقت طويل.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- C: Settings -->
+          <div class="card" id="cardSettings">
+            <h3>إعدادات</h3>
+
+            <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px; margin-top:0">
+              <div class="field">
+                <label for="countSel">عدد الاقتراحات</label>
+                <select id="countSel">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="typeSel">نوع الصفحات</label>
+                <select id="typeSel">
+                  <option value="all" selected>الكل</option>
+                  <option value="articles">مقالات فقط</option>
+                  <option value="categories">تصنيفات فقط</option>
+                  <option value="products">منتجات فقط</option>
+                </select>
+              </div>
+
+              <div class="field" style="grid-column:1/-1">
+                <label for="anchorStyleSel">أسلوب نص الرابط (Anchor)</label>
+                <select id="anchorStyleSel">
+                  <option value="natural" selected>طبيعي</option>
+                  <option value="short">مختصر</option>
+                  <option value="keyword">يحتوي كلمة مفتاحية</option>
+                </select>
+                <div class="help">ستظهر لك 3 أنواع Anchors دائمًا، لكن هذا الاختيار يحدد <b>الافتراضي</b> عند النسخ كـ Markdown و HTML.</div>
+              </div>
+            </div>
+
+            <button class="primary-btn big-action" id="suggestBtn" type="button">اقترح روابط داخلية</button>
+
+            <div id="mainMsg"></div>
+
+            <div class="bar">
+              <div class="help">كل شيء يعمل داخل المتصفح — والروابط تُجلب عبر Worker فقط.</div>
+              <button class="btn btn-danger" id="resetBtn" type="button">تفريغ الكل</button>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="card" id="cardResults">
+            <div class="results-head">
+              <div>
+                <h3 style="margin:0">النتائج</h3>
+                <div class="help" id="resultsMeta">جاهز للاقتراحات…</div>
+              </div>
+              <div class="results-actions">
+                <button class="btn" id="copyAllBtn" type="button" disabled>نسخ الكل (Markdown)</button>
+                <button class="btn btn-soft" id="downloadCsvBtn" type="button" disabled>تحميل CSV</button>
+              </div>
+            </div>
+
+            <div id="resultsWrap" class="result-list"></div>
+
+            <div class="footer">
+              تلميح: الأفضل تبدأ بـ <b>Sitemap</b> عشان تختصر وقت لصق الروابط.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========================
+     Worker Endpoint (ثابت)
+  ========================== */
+  const WORKER_IMPORT_ENDPOINT = "https://internal-links.anasshopify88.workers.dev/api/import";
+
+  /* =========================
+     Helpers (UI)
+  ========================== */
+  const $ = (s, root=document) => root.querySelector(s);
+  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+
+  function setMsg(el, type, text){
+    if(!el) return;
+    el.innerHTML = text ? `<div class="msg ${type||''}">${escapeHtml(text)}</div>` : "";
+  }
+  function escapeHtml(str){
+    return String(str ?? "")
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+  async function copyText(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position="fixed"; ta.style.left="-9999px"; ta.style.top="0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        return true;
+      }catch(_){
+        document.body.removeChild(ta);
+        return false;
+      }
+    }
+  }
+  function safeUrl(url){
+    const s = String(url||"").trim();
+    if(!s) return "";
+    try{ new URL(s); return s; }catch(e){ return ""; }
+  }
+  function normalizeUrlForCompare(url){
+    try{
+      const u = new URL(url);
+      u.hash = "";
+      u.search = "";
+      return u.toString().replace(/\/+$/,"/");
+    }catch(e){
+      return String(url||"").trim().replace(/\/+$/,"/");
+    }
+  }
+
+  /* =========================
+     Tabs
+  ========================== */
+  function initTabs(group){
+    const tabs = $$(`.tabs[data-tabs="${group}"] .tab`);
+    const panes = $$(`.tabpanes[data-panes="${group}"] .pane`);
+    tabs.forEach(t=>{
+      t.addEventListener("click", ()=>{
+        const k = t.dataset.tab;
+        tabs.forEach(x=>x.classList.toggle("active", x===t));
+        panes.forEach(p=>p.classList.toggle("active", p.dataset.pane===k));
+      });
+    });
+  }
+  initTabs("article");
+  initTabs("links");
+
+  /* =========================
+     Stopwords + normalization
+  ========================== */
+  const STOP = new Set([
+    "من","في","على","إلى","الى","عن","مع","هذا","هذه","ذلك","تلك","الذي","التي","الذين","اللاتي","كما","لذلك","لذا",
+    "ثم","أو","او","و","ف","ب","ك","ل","لكن","بل","قد","لقد","لم","لن","لا","ما","ماذا","متى","أين","اين","كيف",
+    "هل","إن","ان","أنه","انه","أنها","انها","أي","اي","أيضًا","ايضاً","أيضا","ايضا","هناك","هنا","هكذا","كل","بعض",
+    "جدا","جداً","فقط","أيّ","ايّ","بين","عند","بعد","قبل","أثناء","اثناء","حتى","حيث","حيثما","ضمن","بدون","بسبب",
+    "إلا","الا","إذا","اذا","لان","لأن","لأنّ","لانّ","لدى","لدينا","عليه","عليها","عليهم","عليك","عليكم",
+    "هو","هي","هم","هن","انت","أنت","انا","نحن","أنتِ","انتِ","أنتَ","انتَ","كان","كانت","يكون","تكون","يتم","تم",
+    "تمت","ليس","ليست","غير","مثل","مثلما","أيًا","ايًا","ايًّا","ايًّا","معظم","أكثر","اكثر","اقل","أقل",
+    "مره","مرة","مرات","لدي","لديه","لديها","عشان","علشان","بس","طيب","يعني","يعنى",
+    "بالمقابل","عموما","عمومًا","عادة","عادةً","خصوصا","خصوصًا","مثلا","مثلاً","أحيانا","احيانا","أحيانًا","احيانًا"
+  ]);
+
+  function normArabic(s){
+    s = String(s||"").toLowerCase();
+    s = s.replace(/[\u064B-\u065F\u0670]/g, "");
+    s = s.replace(/[إأآٱ]/g, "ا");
+    s = s.replace(/ة/g, "ه");
+    s = s.replace(/ى/g, "ي");
+    s = s.replace(/[^\p{L}\p{N}\s]+/gu, " ");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function tokenizeArabic(s){
+    const t = normArabic(s);
+    if(!t) return [];
+    return t.split(" ")
+      .map(w=>w.trim())
+      .filter(Boolean)
+      .filter(w => w.length >= 3)
+      .filter(w => !STOP.has(w));
+  }
+
+  function extractKeywords(articleText){
+    const lines = String(articleText||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    const title = lines.length ? lines[0] : "";
+    const body = lines.length ? lines.slice(1).join(" ") : String(articleText||"");
+    const rawWords = tokenizeArabic((title ? title + " " : "") + body).slice(0, 420);
+
+    const freq = new Map();
+    for(const w of rawWords){
+      freq.set(w, (freq.get(w)||0)+1);
+    }
+
+    const bi = new Map();
+    for(let i=0;i<rawWords.length-1;i++){
+      const a = rawWords[i], b = rawWords[i+1];
+      if(!a || !b) continue;
+      if(a.length<3 || b.length<3) continue;
+      const phrase = a+" "+b;
+      bi.set(phrase, (bi.get(phrase)||0)+1);
+    }
+
+    const scored = [];
+    for(const [w,c] of freq.entries()){
+      let s = c;
+      if(title && normArabic(title).includes(w)) s += 3;
+      if(w.length>=6) s += 1;
+      scored.push({k:w, s});
+    }
+    scored.sort((x,y)=>y.s-x.s);
+
+    const biScored = [];
+    for(const [p,c] of bi.entries()){
+      let s = c * 2.2;
+      if(title && normArabic(title).includes(p)) s += 4;
+      biScored.push({k:p, s});
+    }
+    biScored.sort((x,y)=>y.s-x.s);
+
+    const out = [];
+    const seen = new Set();
+    for(const it of biScored.slice(0, 8)){
+      if(it.s < 3) continue;
+      if(!seen.has(it.k)){ out.push(it.k); seen.add(it.k); }
+    }
+    for(const it of scored){
+      if(out.length >= 14) break;
+      if(it.s < 2) break;
+      if(!seen.has(it.k)){ out.push(it.k); seen.add(it.k); }
+    }
+    return out.slice(0, Math.max(8, Math.min(15, out.length)));
+  }
+
+  /* =========================
+     Links parsing / type / titles
+  ========================== */
+  function guessTypeFromUrl(url){
+    const u = String(url||"").toLowerCase();
+    if(u.includes("/product") || u.includes("/products/") || u.includes("/p/") || u.includes("/item/")) return "products";
+    if(u.includes("/category") || u.includes("/categories") || u.includes("/collection") || u.includes("/collections") || u.includes("/tag") || u.includes("/brands") || u.includes("/brand")) return "categories";
+    if(u.includes("/blog") || u.includes("/post") || u.includes("/posts") || u.includes("/article") || u.includes("/articles") || u.match(/\/\d{4}\/\d{2}\//) || u.endsWith(".html")) return "articles";
+    return "unknown";
+  }
+
+  function titleFromUrl(url){
+    try{
+      const u = new URL(url);
+      let path = (u.pathname || "").replace(/\/+$/,"");
+      if(!path) return "الرئيسية";
+      const parts = path.split("/").filter(Boolean);
+      let last = parts[parts.length-1] || "";
+      last = last.replace(/\.html?$/i,"");
+      last = decodeURIComponent(last);
+      const words = last.split(/[-_]+/).filter(Boolean);
+      const clean = words.map(w=>normArabic(w)).filter(w=>w && w.length>=2);
+      if(!clean.length){
+        const prev = parts[parts.length-2] || last;
+        return (prev || "صفحة").toString();
+      }
+      return clean.join(" ").replace(/\s+/g," ").trim();
+    }catch(e){
+      return "صفحة داخلية";
+    }
+  }
+
+  function slugTokensFromUrl(url){
+    try{
+      const u = new URL(url);
+      let path = (u.pathname || "").toLowerCase();
+      path = path.replace(/\/+$/,"");
+      const parts = path.split("/").filter(Boolean);
+      const last = parts[parts.length-1] || "";
+      const base = last.replace(/\.html?$/i,"");
+      const words = base.split(/[-_]+/).filter(Boolean);
+      return words.map(w=>normArabic(decodeURIComponent(w))).filter(Boolean);
+    }catch(e){
+      return [];
+    }
+  }
+
+  function beautifyArabicTitle(s){
+    s = String(s||"").trim();
+    if(!s) return "صفحة داخلية";
+    return s.replace(/\s+/g," ").trim();
+  }
+
+  function parsePastedLinks(text){
+    const lines = String(text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    const urls = [];
+    for(const l of lines){
+      const u = safeUrl(l);
+      if(u) urls.push({url:u, title:"", source:"paste"});
+    }
+    return urls;
+  }
+
+  function parseCsvText(csvText){
+    const rows = String(csvText||"").replace(/\r/g,"").split("\n").map(r=>r.trim()).filter(Boolean);
+    const items = [];
+    for(const row of rows){
+      const low = row.toLowerCase();
+      if(low.includes("url") && low.includes("title") && row.includes(",")) continue;
+
+      let url="", title="";
+      if(row.includes(",")){
+        const idx = row.indexOf(",");
+        url = row.slice(0, idx).trim().replace(/^"|"$/g,"");
+        title = row.slice(idx+1).trim().replace(/^"|"$/g,"");
+      }else{
+        url = row.trim().replace(/^"|"$/g,"");
+      }
+      url = safeUrl(url);
+      if(!url) continue;
+      items.push({url, title:title||"", source:"csv"});
+    }
+    return items;
+  }
+
+  function buildLinksData({pasted, csvItems, workerItems}){
+    const all = [];
+    if(pasted?.length) all.push(...pasted);
+    if(csvItems?.length) all.push(...csvItems);
+    if(workerItems?.length) all.push(...workerItems);
+
+    const map = new Map();
+    for(const it of all){
+      const norm = normalizeUrlForCompare(it.url);
+      if(!norm) continue;
+      if(!map.has(norm)){
+        map.set(norm, {
+          url: it.url,
+          urlNorm: norm,
+          title: (it.title||"").trim(),
+          type: guessTypeFromUrl(it.url),
+          source: it.source
+        });
+      }else{
+        const cur = map.get(norm);
+        if(!cur.title && it.title) cur.title = it.title.trim();
+      }
+    }
+
+    const out = Array.from(map.values()).map(x=>{
+      if(!x.title) x.title = beautifyArabicTitle(titleFromUrl(x.url));
+      else x.title = beautifyArabicTitle(x.title);
+      x.titleNorm = normArabic(x.title);
+      x.slugNorm  = normArabic(slugTokensFromUrl(x.url).join(" "));
+      return x;
+    });
+
+    return out.filter(x => String(x.url||"").length >= 10);
+  }
+
+  /* =========================
+     Scoring
+  ========================== */
+  function scoreLink(link, keywords, wantedType){
+    const titleText = link.titleNorm || "";
+    const slugText  = link.slugNorm || "";
+
+    let score = 0;
+    let hits = 0;
+
+    for(const kw of keywords){
+      const k = normArabic(kw);
+      if(!k) continue;
+
+      const inTitle = titleText.includes(k);
+      const inSlug  = slugText.includes(k);
+
+      if(inTitle){ score += (kw.includes(" ") ? 10 : 6); hits++; }
+      if(inSlug){  score += (kw.includes(" ") ? 7 : 4);  hits++; }
+    }
+
+    if(link.title && link.title.length >= 10) score += 2;
+
+    const t = link.type;
+    if(wantedType === "all"){
+      if(t !== "unknown") score += 2;
+    }else{
+      if(t === wantedType) score += 8;
+      else if(t === "unknown") score += 0;
+      else score -= 4;
+    }
+
+    if(hits === 0) score -= 2;
+
+    return Math.max(0, Math.round(score));
+  }
+
+  function scoreLabel(score){
+    if(score >= 22) return {label:"مناسب جدًا", cls:"strong"};
+    if(score >= 12) return {label:"مناسب", cls:"good"};
+    return {label:"متوسط", cls:"mid"};
+  }
+
+  /* =========================
+     Anchors & Snippets
+  ========================== */
+  const SNIPPETS = [
+    "إذا تبي تفاصيل أكثر، راجع: {{A}}",
+    "من المهم تربط الموضوع بـ: {{A}}",
+    "عشان توسع فهمك، شوف: {{A}}"
+  ];
+
+  function pickDefaultAnchor(anchors, style){
+    if(style === "short") return anchors.short;
+    if(style === "keyword") return anchors.keyword;
+    return anchors.natural;
+  }
+
+  function dedupeText(arr){
+    const out = [];
+    const s = new Set();
+    for(const x of arr){
+      const k = normArabic(x);
+      if(!k || s.has(k)) continue;
+      s.add(k);
+      out.push(x);
+    }
+    return out;
+  }
+
+  function cleanAnchor(a){
+    a = String(a||"").trim().replace(/\s+/g," ").trim();
+    if(a.length > 80) a = a.slice(0, 77).trim() + "…";
+    return a;
+  }
+
+  function makeAnchors(link, keywords){
+    const title = link.title || "صفحة داخلية";
+    const titleWords = tokenizeArabic(title).slice(0, 6);
+
+    const kwUnigrams = keywords.filter(k=>!k.includes(" ")).map(k=>normArabic(k)).filter(Boolean);
+    const kwBigrams  = keywords.filter(k=>k.includes(" ")).map(k=>normArabic(k)).filter(Boolean);
+
+    const titleNorm = link.titleNorm || "";
+    let bestKW = "";
+    for(const p of kwBigrams){ if(titleNorm.includes(p)){ bestKW = p; break; } }
+    if(!bestKW){ for(const w of kwUnigrams){ if(titleNorm.includes(w)){ bestKW = w; break; } } }
+    if(!bestKW) bestKW = (kwBigrams[0] || kwUnigrams[0] || titleWords[0] || "الموضوع");
+
+    const natTemplates = [`تعرف على ${title}`, `دليل ${bestKW}`, `${title}`];
+    const natural = dedupeText(natTemplates).find(x=>x.length>=3) || title;
+
+    const shortWords = [];
+    if(bestKW){ bestKW.split(" ").forEach(w=>{ w=w.trim(); if(w && w.length>=3) shortWords.push(w); }); }
+    for(const w of titleWords){ if(shortWords.length>=3) break; if(w && !shortWords.includes(w)) shortWords.push(w); }
+    const short = shortWords.slice(0,3).join(" ") || titleWords.slice(0,2).join(" ") || "تفاصيل";
+
+    let keyword = bestKW;
+    if(keyword.length > 28) keyword = keyword.split(" ").slice(0,3).join(" ");
+    const keywordAnchor = `تعرف على ${keyword} في ${title}`.replace(/\s+/g," ").trim();
+
+    return {
+      natural: cleanAnchor(natural),
+      short: cleanAnchor(short),
+      keyword: cleanAnchor(keywordAnchor)
+    };
+  }
+
+  function makeSnippet(anchorText){
+    const t = SNIPPETS[Math.floor(Math.random()*SNIPPETS.length)];
+    return t.replace("{{A}}", anchorText);
+  }
+
+  /* =========================
+     Fetch article (browser, may fail by CORS)
+  ========================== */
+  async function tryFetchText(url){
+    const r = await fetch(url, {mode:"cors"});
+    const ct = (r.headers.get("content-type")||"").toLowerCase();
+    const txt = await r.text();
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    if(ct.includes("text/html") || txt.includes("<html")){
+      const doc = new DOMParser().parseFromString(txt, "text/html");
+      const main = doc.querySelector("article") || doc.querySelector("main") || doc.body;
+      const text = (main ? main.innerText : doc.body.innerText) || "";
+      return text.replace(/\s+/g," ").trim();
+    }
+    return txt.replace(/\s+/g," ").trim();
+  }
+
+  /* =========================
+     CSV / Download helpers
+  ========================== */
+  function csvEscape(v){
+    const s = String(v ?? "");
+    if(s.includes('"') || s.includes(",") || s.includes("\n")){
+      return `"${s.replaceAll('"','""')}"`;
+    }
+    return s;
+  }
+  function withUtf8Bom(s){ return "\uFEFF" + s; }
+  function downloadFile(name, content, mime){
+    const blob = new Blob([content], {type: mime || "application/octet-stream"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=> URL.revokeObjectURL(url), 1200);
+  }
+
+  /* =========================
+     DOM refs
+  ========================== */
+  const backBtn = $("#backBtn");
+
+  const articleText = $("#articleText");
+  const articleUrl = $("#articleUrl");
+  const fetchArticleBtn = $("#fetchArticleBtn");
+  const usePastedHintBtn = $("#usePastedHintBtn");
+  const fetchArticleMsg = $("#fetchArticleMsg");
+
+  const linksText = $("#linksText");
+  const csvFile = $("#csvFile");
+  const csvMsg = $("#csvMsg");
+  const downloadSampleCsvBtn = $("#downloadSampleCsvBtn");
+  const clearCsvBtn = $("#clearCsvBtn");
+
+  const sitemapUrl = $("#sitemapUrl");
+  const fetchSitemapBtn = $("#fetchSitemapBtn");
+  const sitemapMsg = $("#sitemapMsg");
+  const fillExampleBtn = $("#fillExampleBtn");
+
+  const countSel = $("#countSel");
+  const typeSel = $("#typeSel");
+  const anchorStyleSel = $("#anchorStyleSel");
+
+  const suggestBtn = $("#suggestBtn");
+  const resetBtn = $("#resetBtn");
+  const mainMsg = $("#mainMsg");
+
+  const resultsWrap = $("#resultsWrap");
+  const resultsMeta = $("#resultsMeta");
+  const copyAllBtn = $("#copyAllBtn");
+  const downloadCsvBtn = $("#downloadCsvBtn");
+
+  /* =========================
+     State
+  ========================== */
+  let csvItems = [];
+  let workerItems = [];
+  let lastResults = [];
+
+  /* =========================
+     Events
+  ========================== */
+  backBtn.addEventListener("click", ()=> history.back());
+
+  usePastedHintBtn.addEventListener("click", ()=>{
+    const tabs = $$(`.tabs[data-tabs="article"] .tab`);
+    const target = tabs.find(t=>t.dataset.tab==="paste");
+    if(target) target.click();
+    setMsg(fetchArticleMsg, "warn", "تمام — الصق النص يدويًا في تبويب (الصق النص).");
+  });
+
+  fetchArticleBtn.addEventListener("click", async ()=>{
+    const u = safeUrl(articleUrl.value);
+    if(!u){
+      setMsg(fetchArticleMsg, "err", "أدخل رابط صحيح للمقال.");
+      return;
+    }
+    setMsg(fetchArticleMsg, "", "جاري محاولة جلب النص…");
+    fetchArticleBtn.disabled = true;
+    try{
+      const text = await tryFetchText(u);
+      if(!text || text.length < 80){
+        setMsg(fetchArticleMsg, "warn", "تم الجلب لكن النص قصير/غير واضح. الأفضل: الصق النص يدويًا.");
+      }else{
+        articleText.value = text;
+        const tabs = $$(`.tabs[data-tabs="article"] .tab`);
+        const target = tabs.find(t=>t.dataset.tab==="paste");
+        if(target) target.click();
+        setMsg(fetchArticleMsg, "ok", "تم جلب النص ووضعه في (الصق النص).");
+      }
+    }catch(e){
+      setMsg(fetchArticleMsg, "err", "فشل الجلب بسبب قيود المتصفح (CORS). الصق النص يدويًا.");
+    }finally{
+      fetchArticleBtn.disabled = false;
+    }
+  });
+
+  csvFile.addEventListener("change", async ()=>{
+    csvItems = [];
+    setMsg(csvMsg, "", "");
+    const file = csvFile.files && csvFile.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      csvItems = parseCsvText(text);
+      if(!csvItems.length){
+        setMsg(csvMsg, "err", "ما قدرنا نقرأ روابط من CSV. تأكد من وجود عمود url أو سطر رابط بكل صف.");
+      }else{
+        setMsg(csvMsg, "ok", `تم تحميل ${csvItems.length} رابط من CSV.`);
+      }
+    }catch(e){
+      setMsg(csvMsg, "err", "تعذر قراءة الملف. جرّب CSV آخر.");
+    }
+  });
+
+  clearCsvBtn.addEventListener("click", ()=>{
+    csvFile.value = "";
+    csvItems = [];
+    setMsg(csvMsg, "warn", "تم مسح CSV.");
+  });
+
+  downloadSampleCsvBtn.addEventListener("click", ()=>{
+    const sample =
+`url,title
+https://example.com/blog/internal-links,الروابط الداخلية: دليل شامل
+https://example.com/category/seo,تصنيف تحسين محركات البحث
+https://example.com/products/seo-audit,منتج: فحص SEO للمتجر
+`;
+    downloadFile("sample-internal-links.csv", withUtf8Bom(sample), "text/csv;charset=utf-8");
+  });
+
+  fillExampleBtn.addEventListener("click", ()=>{
+    sitemapUrl.value = "https://example.com/sitemap.xml";
+    setMsg(sitemapMsg, "warn", "مثال — استبدل example برابط خريطة موقعك.");
+  });
+
+  // ✅ جلب الروابط عبر Worker (بدون CORS)
+  fetchSitemapBtn.addEventListener("click", async ()=>{
+    workerItems = [];
+
+    const raw = (sitemapUrl.value || "").trim();
+    if(!raw){
+      setMsg(sitemapMsg, "err", "أدخل رابط Sitemap صحيح (مثال: https://example.com/sitemap.xml) أو ضع رابط الموقع (https://example.com).");
+      return;
+    }
+
+    const isProbablySitemap = /sitemap/i.test(raw) || raw.endsWith(".xml") || raw.endsWith(".xml.gz");
+    const paramKey = isProbablySitemap ? "sitemap" : "site";
+
+    const type = (typeSel?.value || "all"); // all/articles/categories/products
+    const limit = 8000;
+    const titles = 0; // 0 أسرع (بدون جلب عناوين الصفحات)
+    const titleLimit = 120;
+
+    const apiUrl =
+      `${WORKER_IMPORT_ENDPOINT}?${paramKey}=${encodeURIComponent(raw)}` +
+      `&type=${encodeURIComponent(type)}` +
+      `&limit=${limit}` +
+      `&titles=${titles}` +
+      `&titleLimit=${titleLimit}`;
+
+    setMsg(sitemapMsg, "", "جاري جلب الروابط عبر Cloudflare Worker…");
+    fetchSitemapBtn.disabled = true;
+
+    try{
+      const r = await fetch(apiUrl, { method:"GET" });
+      const data = await r.json().catch(()=>null);
+
+      if(!r.ok || !data || data.ok !== true){
+        const err = (data && data.error) ? data.error : `HTTP ${r.status}`;
+        setMsg(sitemapMsg, "err", `تعذر جلب الروابط. ${err}`);
+        return;
+      }
+
+      workerItems = (data.items || [])
+        .map(x => ({ url: x.url, title: x.title || "", source: "worker" }));
+
+      // نعبي textarea عشان المستخدم يقدر يشوف/يعدل
+      linksText.value = workerItems.map(x=>x.url).join("\n");
+
+      setMsg(sitemapMsg, "ok", `تم جلب ${workerItems.length} رابط بنجاح.`);
+    }catch(e){
+      setMsg(sitemapMsg, "err", "فشل الاتصال بالـ Worker. تأكد من الرابط وحاول مرة ثانية.");
+    }finally{
+      fetchSitemapBtn.disabled = false;
+    }
+  });
+
+  resetBtn.addEventListener("click", ()=>{
+    articleText.value = "";
+    articleUrl.value = "";
+    linksText.value = "";
+    csvFile.value = "";
+    sitemapUrl.value = "";
+    csvItems = [];
+    workerItems = [];
+    lastResults = [];
+    setMsg(fetchArticleMsg, "", "");
+    setMsg(csvMsg, "", "");
+    setMsg(sitemapMsg, "", "");
+    setMsg(mainMsg, "warn", "تم تفريغ كل الحقول.");
+    renderResults([]);
+  });
+
+  suggestBtn.addEventListener("click", ()=> runSuggestion());
+
+  copyAllBtn.addEventListener("click", async ()=>{
+    if(!lastResults.length) return;
+    const style = anchorStyleSel.value;
+    const blocks = lastResults.map(r=>{
+      const a = pickDefaultAnchor(r.anchors, style);
+      const mdLink = `[${a}](${r.url})`;
+      const snippet = r.snippet.replace(a, mdLink);
+      return `${mdLink}\n${snippet}\n`;
+    });
+    const text = blocks.join("\n").trim() + "\n";
+    const ok = await copyText(text);
+    setMsg(mainMsg, ok ? "ok" : "warn", ok ? "تم نسخ الكل بصيغة Markdown." : "تعذر النسخ. جرّب مرة أخرى.");
+  });
+
+  downloadCsvBtn.addEventListener("click", ()=>{
+    if(!lastResults.length) return;
+    const rows = [];
+    rows.push(["url","title","anchor_natural","anchor_short","anchor_keyword","snippet","score_label"].join(","));
+    for(const r of lastResults){
+      rows.push([
+        csvEscape(r.url),
+        csvEscape(r.title),
+        csvEscape(r.anchors.natural),
+        csvEscape(r.anchors.short),
+        csvEscape(r.anchors.keyword),
+        csvEscape(r.snippet),
+        csvEscape(r.scoreLabel)
+      ].join(","));
+    }
+    const csv = withUtf8Bom(rows.join("\n"));
+    downloadFile("internal-links-suggestions.csv", csv, "text/csv;charset=utf-8");
+  });
+
+  /* =========================
+     Main logic
+  ========================== */
+  function runSuggestion(){
+    setMsg(mainMsg, "", "");
+    const art = String(articleText.value||"").trim();
+    const pastedLinks = parsePastedLinks(linksText.value);
+
+    if(!art){
+      setMsg(mainMsg, "err", "نص المقال فاضي. الصق النص أولاً.");
+      renderResults([]);
+      return;
+    }
+
+    const hasAnyLinks = pastedLinks.length || csvItems.length || workerItems.length;
+    if(!hasAnyLinks){
+      setMsg(mainMsg, "err", "روابط موقعك فاضية. الصق روابط أو ارفع CSV أو اجلب من Sitemap.");
+      renderResults([]);
+      return;
+    }
+
+    const keywords = extractKeywords(art);
+    if(!keywords.length){
+      setMsg(mainMsg, "warn", "ما قدرنا نطلع كلمات مهمة كفاية. جرّب تضيف عنوان واضح في أول سطر.");
+    }
+
+    const linksData = buildLinksData({
+      pasted: pastedLinks,
+      csvItems,
+      workerItems
+    });
+
+    if(!linksData.length){
+      setMsg(mainMsg, "err", "ما لقينا روابط صالحة. تأكد أن الروابط تبدأ بـ https://");
+      renderResults([]);
+      return;
+    }
+
+    const artUrl = safeUrl(articleUrl.value);
+    const artNorm = artUrl ? normalizeUrlForCompare(artUrl) : "";
+    const wanted = typeSel.value;
+    const maxN = parseInt(countSel.value, 10) || 10;
+
+    const filtered = linksData.filter(l=>{
+      if(artNorm && normalizeUrlForCompare(l.url) === artNorm) return false;
+      if(wanted === "all") return true;
+      if(l.type === wanted) return true;
+      return false;
+    });
+
+    if(!filtered.length){
+      setMsg(mainMsg, "warn", "ما لقينا روابط تطابق نوع الصفحات المختار. غيّر (نوع الصفحات) إلى (الكل) أو زوّد روابطك.");
+      renderResults([]);
+      return;
+    }
+
+    const scored = filtered.map(l=>({link:l, score: scoreLink(l, keywords, wanted)}));
+    const nonZero = scored.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+
+    let chosen = [];
+    const seenNorm = new Set();
+
+    if(nonZero.length){
+      for(const it of nonZero){
+        if(chosen.length >= maxN) break;
+        if(seenNorm.has(it.link.urlNorm)) continue;
+        seenNorm.add(it.link.urlNorm);
+        chosen.push(it);
+      }
+    }else{
+      const fallback = filtered.slice(0, maxN).map(l=>({link:l, score:0}));
+      chosen = fallback;
+      setMsg(mainMsg, "warn", "تشابه منخفض — عرضنا روابط مبدئية. جرّب CSV بعناوين لتحسين الدقة.");
+    }
+
+    const results = finalizeResults(chosen, keywords);
+    if(results.length && !$("#mainMsg .msg")) setMsg(mainMsg, "ok", `تم توليد ${results.length} اقتراح${results.length===1?"":"ات"}.`);
+    renderResults(results, keywords);
+  }
+
+  function finalizeResults(scoredItems, keywords){
+    const out = scoredItems.map(({link, score})=>{
+      const sl = scoreLabel(score);
+      const anchors = makeAnchors(link, keywords);
+      const defAnchor = pickDefaultAnchor(anchors, anchorStyleSel.value);
+      const snippet = makeSnippet(defAnchor);
+
+      return {
+        title: link.title,
+        url: link.url,
+        score,
+        scoreLabel: sl.label,
+        scoreCls: sl.cls,
+        anchors,
+        snippet
+      };
+    });
+    lastResults = out;
+    return out;
+  }
+
+  /* =========================
+     Render results
+  ========================== */
+  function anchorRow(label, text, url){
+    const row = document.createElement("div");
+    row.className = "a-row";
+    row.innerHTML = `
+      <div class="a-label">${escapeHtml(label)}</div>
+      <div class="a-text">${escapeHtml(text)}</div>
+      <div class="a-actions">
+        <button class="btn tiny btn-soft" type="button" data-copy="anchor">Copy</button>
+        <button class="btn tiny" type="button" data-copy="md">Markdown</button>
+      </div>
+    `;
+    row.querySelector('[data-copy="anchor"]').addEventListener("click", async ()=>{
+      const ok = await copyText(text);
+      flash(ok ? "تم نسخ الـ Anchor." : "تعذر النسخ.");
+    });
+    row.querySelector('[data-copy="md"]').addEventListener("click", async ()=>{
+      const md = `[${text}](${url})`;
+      const ok = await copyText(md);
+      flash(ok ? "تم نسخ Markdown." : "تعذر النسخ.");
+    });
+    return row;
+  }
+
+  function escapeAnchorForHtml(s){
+    return String(s||"")
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;");
+  }
+
+  function renderResults(results, keywords){
+    resultsWrap.innerHTML = "";
+    copyAllBtn.disabled = !results.length;
+    downloadCsvBtn.disabled = !results.length;
+
+    if(!results.length){
+      resultsMeta.textContent = "جاهز للاقتراحات…";
+      return;
+    }
+
+    const kwText = (keywords && keywords.length) ? keywords.slice(0, 10).join(" • ") : "—";
+    resultsMeta.textContent = `اعتمدنا على كلمات/عبارات مثل: ${kwText}`;
+
+    for(const r of results){
+      const card = document.createElement("div");
+      card.className = "result-card";
+
+      const top = document.createElement("div");
+      top.className = "rc-top";
+      top.innerHTML = `
+        <div style="min-width:260px; flex:1">
+          <h4 class="r-title">${escapeHtml(r.title)}</h4>
+          <div class="r-url">${escapeHtml(r.url)}</div>
+        </div>
+        <div class="badge ${r.scoreCls}">
+          <span>${escapeHtml(r.scoreLabel)}</span>
+          <span class="pill">Score: ${r.score}</span>
+        </div>
+      `;
+
+      const anchorsWrap = document.createElement("div");
+      anchorsWrap.className = "anchors";
+      anchorsWrap.appendChild(anchorRow("Anchor طبيعي", r.anchors.natural, r.url));
+      anchorsWrap.appendChild(anchorRow("Anchor مختصر", r.anchors.short, r.url));
+      anchorsWrap.appendChild(anchorRow("Anchor بكلمة مفتاحية", r.anchors.keyword, r.url));
+
+      const sep = document.createElement("div");
+      sep.className = "sep";
+
+      const snippetRow = document.createElement("div");
+      snippetRow.className = "a-row";
+      snippetRow.innerHTML = `
+        <div class="a-label">جملة إدخال</div>
+        <div class="a-text" style="font-weight:800">${escapeHtml(r.snippet)}</div>
+        <div class="a-actions">
+          <button class="btn tiny btn-soft" type="button" data-copy="snippet">Copy</button>
+        </div>
+      `;
+      snippetRow.querySelector('[data-copy="snippet"]').addEventListener("click", async ()=>{
+        const ok = await copyText(r.snippet);
+        flash(ok ? "تم نسخ الجملة." : "تعذر النسخ.");
+      });
+
+      const bottomRow = document.createElement("div");
+      bottomRow.className = "a-row";
+      const aDef = pickDefaultAnchor(r.anchors, anchorStyleSel.value);
+      bottomRow.innerHTML = `
+        <div class="a-label">HTML للرابط</div>
+        <div class="a-text" style="font-weight:800">${escapeHtml(`<a href="${r.url}">${aDef}</a>`)}</div>
+        <div class="a-actions">
+          <button class="btn tiny" type="button" data-copy="html">نسخ كود HTML للرابط</button>
+        </div>
+      `;
+      bottomRow.querySelector('[data-copy="html"]').addEventListener("click", async ()=>{
+        const a = pickDefaultAnchor(r.anchors, anchorStyleSel.value);
+        const html = `<a href="${r.url}">${escapeAnchorForHtml(a)}</a>`;
+        const ok = await copyText(html);
+        flash(ok ? "تم نسخ كود HTML." : "تعذر النسخ.");
+      });
+
+      card.appendChild(top);
+      card.appendChild(anchorsWrap);
+      card.appendChild(sep);
+      card.appendChild(snippetRow);
+      card.appendChild(bottomRow);
+
+      resultsWrap.appendChild(card);
+    }
+  }
+
+  let flashTimer = null;
+  function flash(msg){
+    clearTimeout(flashTimer);
+    setMsg(mainMsg, "ok", msg);
+    flashTimer = setTimeout(()=> setMsg(mainMsg,"",""), 1800);
+  }
+
+  /* =========================
+     Reset initial state
+  ========================== */
+  renderResults([]);
+})();
+</script>
+</body>
+</html>
